@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: analytics-api
+    env: node
+    buildCommand: npm install
+    startCommand: npm run migrate && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: API_KEY_EXPIRY_DAYS
+        value: 365
+    healthCheckPath: /health
+
+databases:
+  - name: analytics-db
+    databaseName: analytics_db
+    user: postgres
+
