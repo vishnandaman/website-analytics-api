@@ -35,6 +35,8 @@ git clone https://github.com/YOUR_USERNAME/website-analytics-api.git
 cd website-analytics-api
 ```
 
+**Or use the live API:** https://website-analytics-api-vz9t.onrender.com
+
 2. Install dependencies:
 ```bash
 npm install
@@ -74,7 +76,9 @@ npm run dev
 
 ## API Documentation
 
-Swagger documentation is available at: `http://localhost:3000/api-docs`
+**Live API Documentation:** https://website-analytics-api-vz9t.onrender.com/api-docs/
+
+**Local Development:** `http://localhost:3000/api-docs`
 
 ## API Endpoints
 
@@ -255,8 +259,6 @@ docker run -p 3000:3000 --env-file .env analytics-api
 
 **Choose: "Web Service"** when creating a new service.
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed step-by-step instructions.
-
 Quick steps:
 1. Create account at https://render.com
 2. Click "New +" → Choose **"Web Service"**
@@ -266,7 +268,7 @@ Quick steps:
    - Start Command: `npm run migrate && npm start`
    - Health Check Path: `/health`
 5. Add PostgreSQL database (New + → PostgreSQL)
-6. Set environment variables (see DEPLOYMENT.md)
+6. Set environment variables (see below)
 7. Deploy
 
 ### Environment Variables for Deployment
@@ -286,13 +288,13 @@ Quick steps:
 
 ## Deployment URL
 
-**Live API:** https://website-analytics-api-vz9t.onrender.com
+**🌐 Live API:** https://website-analytics-api-vz9t.onrender.com
 
-**API Documentation:** https://website-analytics-api-vz9t.onrender.com/api-docs/
+**📚 API Documentation:** https://website-analytics-api-vz9t.onrender.com/api-docs/
 
-**Health Check:** https://website-analytics-api-vz9t.onrender.com/health
+**❤️ Health Check:** https://website-analytics-api-vz9t.onrender.com/health
 
-For detailed deployment instructions, see [DEPLOYMENT.md](./DEPLOYMENT.md)
+**✅ Status:** Deployed and running on Render.com
 
 ## Challenges Faced and Solutions
 
