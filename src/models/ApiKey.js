@@ -54,7 +54,6 @@ class ApiKey {
 
   static async findValidKey(key) {
     // Get active keys and check hash
-    // Since keys are hashed with bcrypt, we need to compare against stored hashes
     const query = `
       SELECT ak.*, a.user_id, a.name as app_name, a.is_active
       FROM api_keys ak
@@ -65,11 +64,9 @@ class ApiKey {
     `;
     const result = await pool.query(query);
     
-    // Check each key until we find a match
     for (const apiKey of result.rows) {
       const isValid = await this.compareKey(key, apiKey.key_hash);
       if (isValid) {
-        // Check if key is expired
         if (apiKey.expires_at && new Date(apiKey.expires_at) < new Date()) {
           return null;
         }

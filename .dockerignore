@@ -5,12 +5,8 @@ npm-debug.log
 .git
 .gitignore
 README.md
-DEPLOYMENT.md
-ASSIGNMENT_CHECKLIST.md
 coverage
 .vscode
 .idea
 *.log
 .DS_Store
-docker-compose.yml
-.dockerignore

@@ -13,8 +13,7 @@
     "migrate": "node src/database/migrate.js",
     "seed": "node src/database/seed.js",
     "setup": "node src/database/create-db.js && node src/database/wait-for-db.js && node src/database/migrate.js",
-    "setup:db": "node src/database/create-db.js && node src/database/migrate.js",
-    "postinstall": "echo 'Installation complete'"
+    "setup:db": "node src/database/create-db.js && node src/database/migrate.js"
   },
   "keywords": [
     "analytics",
@@ -32,14 +31,12 @@
     "cors": "^2.8.5",
     "helmet": "^7.1.0",
     "express-rate-limit": "^7.1.5",
-    "jsonwebtoken": "^9.0.2",
     "bcryptjs": "^2.4.3",
     "uuid": "^9.0.1",
     "validator": "^13.11.0",
     "swagger-ui-express": "^5.0.0",
     "swagger-jsdoc": "^6.2.8",
-    "morgan": "^1.10.0",
-    "winston": "^3.11.0"
+    "morgan": "^1.10.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.2",

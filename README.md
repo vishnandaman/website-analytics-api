@@ -1,31 +1,31 @@
 # Website Analytics API
 
-Backend API for collecting and analyzing website analytics events. Allows websites and mobile apps to track user interactions, clicks, page views, and device metrics.
+A backend API for collecting and analyzing website analytics events. This project allows websites and mobile apps to track user interactions, clicks, page views, and device metrics.
 
 ## Features
 
-- API key management - Register apps and generate API keys
-- Event collection - Collect analytics events from websites/apps
-- Analytics endpoints - Get event summaries and user statistics
-- Redis caching - Cache frequently accessed data
-- Rate limiting - Prevent API abuse
-- Swagger docs - Interactive API documentation
+- **API Key Management**: Register apps and generate API keys for authentication
+- **Event Collection**: Collect analytics events from websites/apps
+- **Analytics Endpoints**: Get event summaries and user statistics
+- **Redis Caching**: Cache frequently accessed data for better performance
+- **Rate Limiting**: Prevent API abuse with configurable rate limits
+- **Swagger Documentation**: Interactive API documentation
 
 ## Tech Stack
 
 - Node.js with Express
 - PostgreSQL for data storage
 - Redis for caching (optional)
-- Swagger for API docs
+- Swagger for API documentation
 - Jest for testing
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (v18+)
-- PostgreSQL (v15+)
-- Redis (optional)
+- Node.js (v18 or higher)
+- PostgreSQL (v15 or higher)
+- Redis (optional, for caching)
 
 ### Installation
 
@@ -40,7 +40,7 @@ cd website-analytics-api
 npm install
 ```
 
-3. Create `.env` file:
+3. Create `.env` file in the root directory:
 ```env
 PORT=3000
 NODE_ENV=development
@@ -55,25 +55,32 @@ JWT_SECRET=your-secret-key-here-min-32-chars
 API_KEY_EXPIRY_DAYS=365
 ```
 
-4. Set up database:
+4. Set up the database:
 ```bash
 npm run setup:db
 ```
 
-5. Start server:
+5. Start the server:
 ```bash
 npm start
 ```
 
-API will be available at `http://localhost:3000`
+The API will be available at `http://localhost:3000`
+
+For development with auto-reload:
+```bash
+npm run dev
+```
 
 ## API Documentation
 
-Swagger docs: `http://localhost:3000/api-docs`
+Swagger documentation is available at: `http://localhost:3000/api-docs`
 
 ## API Endpoints
 
-### Register App
+### Authentication & API Keys
+
+#### Register App
 ```bash
 POST /api/auth/register
 Content-Type: application/json
@@ -88,7 +95,31 @@ Content-Type: application/json
 
 Returns an API key for authentication.
 
-### Collect Event
+#### Get API Key Info
+```bash
+GET /api/auth/api-key?app_id=APP_ID&user_id=USER_ID
+```
+
+#### Revoke API Key
+```bash
+POST /api/auth/revoke
+Content-Type: application/json
+
+{
+  "api_key_id": "key_id",
+  "user_id": "user123",
+  "app_id": "app_id"
+}
+```
+
+#### Get User Apps
+```bash
+GET /api/auth/apps?user_id=USER_ID
+```
+
+### Analytics
+
+#### Collect Event
 ```bash
 POST /api/analytics/collect
 X-API-Key: your-api-key-here
@@ -97,46 +128,81 @@ Content-Type: application/json
 {
   "event": "page_view",
   "url": "https://example.com/page",
+  "referrer": "https://google.com",
   "device": "desktop",
-  "userId": "user123"
+  "ipAddress": "192.168.1.1",
+  "timestamp": "2024-02-20T12:34:56Z",
+  "userId": "user123",
+  "metadata": {
+    "browser": "Chrome",
+    "os": "Windows",
+    "screenSize": "1920x1080"
+  }
 }
 ```
 
-### Get Event Summary
+#### Get Event Summary
 ```bash
-GET /api/analytics/event-summary?event=page_view&app_id=APP_ID&user_id=USER_ID
+GET /api/analytics/event-summary?event=page_view&app_id=APP_ID&user_id=USER_ID&startDate=2024-02-15&endDate=2024-02-20
 ```
 
-### Get User Stats
-```bash
-GET /api/analytics/user-stats?userId=user123&app_id=APP_ID&user_id=USER_ID
+Response:
+```json
+{
+  "event": "page_view",
+  "count": 3400,
+  "uniqueUsers": 1200,
+  "deviceData": {
+    "mobile": 2200,
+    "desktop": 1200,
+    "tablet": 0
+  }
+}
 ```
 
-Check `/api-docs` for complete API documentation.
+#### Get User Stats
+```bash
+GET /api/analytics/user-stats?userId=user789&app_id=APP_ID&user_id=USER_ID
+```
+
+Response:
+```json
+{
+  "userId": "user789",
+  "totalEvents": 150,
+  "deviceDetails": {
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile"
+  },
+  "ipAddress": "192.168.1.1",
+  "recentEvents": [...]
+}
+```
 
 ## Project Structure
 
 ```
 src/
-├── config/          # Database and Redis config
-├── database/        # Schema and migrations
-├── models/          # Data models
+├── config/          # Database and Redis configuration
+├── database/        # Schema, migrations, and setup scripts
+├── models/          # Data models (App, ApiKey, Event)
 ├── middleware/      # Auth, rate limiting, error handling
-├── routes/          # API routes
-├── utils/           # Utility functions
+├── routes/          # API routes (auth, analytics)
+├── utils/           # Utility functions (cache, validator)
 ├── tests/           # Test files
 └── server.js        # Main server file
 ```
 
-## Database
+## Database Schema
 
 Main tables:
 - `apps` - Registered applications
-- `api_keys` - API keys (hashed)
+- `api_keys` - API keys (hashed for security)
 - `events` - Analytics events
 - `user_sessions` - User session data
 
-Run migrations:
+To run migrations manually:
 ```bash
 npm run migrate
 ```
@@ -148,6 +214,11 @@ Run tests:
 npm test
 ```
 
+Run tests with coverage:
+```bash
+npm test -- --coverage
+```
+
 ## Rate Limiting
 
 - General endpoints: 100 requests per 15 minutes
@@ -156,7 +227,19 @@ npm test
 
 ## Caching
 
-Redis is used for caching analytics queries. If Redis is not available, the API works without caching.
+Redis is used for caching analytics queries to improve performance. If Redis is not available, the API will work without caching (no errors thrown).
+
+## Docker
+
+Build the Docker image:
+```bash
+docker build -t analytics-api .
+```
+
+Run the container:
+```bash
+docker run -p 3000:3000 --env-file .env analytics-api
+```
 
 ## Deployment
 
@@ -164,51 +247,62 @@ Redis is used for caching analytics queries. If Redis is not available, the API 
 
 1. Create account at https://railway.app
 2. Create new project from GitHub repo
-3. Add PostgreSQL database
-4. Set environment variables
+3. Add PostgreSQL database service
+4. Set environment variables in the service settings
 5. Deploy
 
 ### Render
 
 1. Create account at https://render.com
 2. Create new Web Service
-3. Connect GitHub repository
+3. Connect your GitHub repository
 4. Add PostgreSQL database
 5. Set environment variables
 6. Deploy
 
-### Environment Variables
+### Environment Variables for Deployment
 
 Set these in your deployment platform:
 - Database: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
-- Redis: `REDIS_HOST`, `REDIS_PORT` (optional)
-- Security: `JWT_SECRET` (generate random 32+ char string)
+- Redis (optional): `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`
+- Security: `JWT_SECRET` (generate a random 32+ character string)
 - Server: `PORT` (usually auto-set), `NODE_ENV=production`
+- API Keys: `API_KEY_EXPIRY_DAYS=365`
 
 ## Deployment URL
 
 [Add your deployment URL here after deployment]
 
-Example: `https://analytics-api.railway.app`
+Example: `https://analytics-api.railway.app` or `https://analytics-api.onrender.com`
 
-## Challenges and Solutions
+## Challenges Faced and Solutions
 
-**API Key Authentication**: Validating bcrypt hashed keys can be slow when checking many keys. I limited the query to recent keys and added indexes to improve performance.
+1. **API Key Authentication Performance**: 
+   - Problem: Validating bcrypt hashed keys was slow when checking many keys
+   - Solution: Limited query to recent 1000 keys and added database indexes on frequently queried fields
 
-**High Volume Events**: Added database indexes on frequently queried fields and implemented Redis caching for analytics queries.
+2. **High Volume Event Storage**:
+   - Problem: Need to handle large number of events efficiently
+   - Solution: Added database indexes on app_id, event_type, timestamp, and user_id. Also implemented Redis caching for analytics queries
 
-**Database Setup**: Created scripts to automatically create the database and run migrations to simplify setup.
+3. **Database Setup**:
+   - Problem: Manual database setup was error-prone
+   - Solution: Created automated scripts to create database and run migrations
+
+4. **Redis Connection Handling**:
+   - Problem: App would crash if Redis was unavailable
+   - Solution: Made Redis optional - app works without it, just without caching
 
 ## Future Enhancements
 
-- Google OAuth integration
+- Google OAuth integration for user authentication
 - Real-time analytics with WebSockets
-- Advanced aggregations
+- Advanced data aggregations and reporting
 - Data retention policies
-- Monitoring and logging
-- API key regeneration
-- Webhooks support
-- GraphQL API
+- Enhanced monitoring and logging
+- API key regeneration endpoint
+- Webhooks support for event notifications
+- GraphQL API option
 
 ## License
 

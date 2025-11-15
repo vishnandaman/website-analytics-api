@@ -6,14 +6,10 @@ class Cache {
   }
 
   static async get(key) {
-    if (!this.isAvailable()) {
-      return null;
-    }
-
+    if (!this.isAvailable()) return null;
     try {
       const client = getClient();
       if (!client) return null;
-      
       const data = await client.get(key);
       return data ? JSON.parse(data) : null;
     } catch (error) {
@@ -22,32 +18,24 @@ class Cache {
   }
 
   static async set(key, value, ttl = 300) {
-    if (!this.isAvailable()) {
-      return;
-    }
-
+    if (!this.isAvailable()) return;
     try {
       const client = getClient();
       if (!client) return;
-      
       await client.setEx(key, ttl, JSON.stringify(value));
     } catch (error) {
-      // Ignore cache errors
+      // ignore errors
     }
   }
 
   static async del(key) {
-    if (!this.isAvailable()) {
-      return;
-    }
-
+    if (!this.isAvailable()) return;
     try {
       const client = getClient();
       if (!client) return;
-      
       await client.del(key);
     } catch (error) {
-      // Ignore cache errors
+      // ignore errors
     }
   }
 

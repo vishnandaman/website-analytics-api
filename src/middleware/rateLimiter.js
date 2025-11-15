@@ -3,8 +3,8 @@ require('dotenv').config();
 
 // General rate limiter
 const generalLimiter = rateLimit({
-  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000, // 15 minutes
-  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100, // Limit each IP to 100 requests per windowMs
+  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
+  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100,
   message: {
     error: 'Too Many Requests',
     message: 'Too many requests from this IP, please try again later.'
@@ -13,10 +13,10 @@ const generalLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Stricter rate limiter for event collection
+// Event collection rate limiter
 const eventCollectionLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 minute
-  max: 1000, // Allow more requests for event collection
+  windowMs: 1 * 60 * 1000,
+  max: 1000,
   message: {
     error: 'Too Many Requests',
     message: 'Too many event collection requests, please try again later.'
@@ -25,10 +25,10 @@ const eventCollectionLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Rate limiter for analytics endpoints
+// Analytics rate limiter
 const analyticsLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 minute
-  max: 60, // Limit analytics queries
+  windowMs: 1 * 60 * 1000,
+  max: 60,
   message: {
     error: 'Too Many Requests',
     message: 'Too many analytics requests, please try again later.'

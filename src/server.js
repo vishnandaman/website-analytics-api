@@ -7,12 +7,12 @@ require('dotenv').config();
 const authRoutes = require('./routes/auth');
 const analyticsRoutes = require('./routes/analytics');
 const errorHandler = require('./middleware/errorHandler');
-const { generalLimiter, eventCollectionLimiter, analyticsLimiter } = require('./middleware/rateLimiter');
+const { generalLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Swagger setup
+// Swagger docs setup
 const swaggerUi = require('swagger-ui-express');
 const swaggerJsdoc = require('swagger-jsdoc');
 
@@ -35,13 +35,12 @@ const swaggerOptions = {
         ApiKeyAuth: {
           type: 'apiKey',
           in: 'header',
-          name: 'X-API-Key',
-          description: 'API key for authentication'
+          name: 'X-API-Key'
         }
       }
     }
   },
-  apis: ['./src/routes/*.js', './src/server.js']
+  apis: ['./src/routes/*.js']
 };
 
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
@@ -50,43 +49,36 @@ const swaggerSpec = swaggerJsdoc(swaggerOptions);
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 app.use(morgan('combined'));
 
-// Swagger documentation
+// Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-// Health check endpoint
+// Health check
 app.get('/health', (req, res) => {
-  res.json({
-    status: 'OK',
-    timestamp: new Date().toISOString()
-  });
+  res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
-// Apply rate limiting
+// Rate limiting
 app.use('/api', generalLimiter);
 
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/analytics', analyticsRoutes);
 
-// Root endpoint
 app.get('/', (req, res) => {
   res.json({
     message: 'Website Analytics API',
     version: '1.0.0',
-    documentation: '/api-docs'
+    docs: '/api-docs'
   });
 });
 
-// Error handling
 app.use(errorHandler);
 
-// Start server
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-  console.log(`API Documentation: http://localhost:${PORT}/api-docs`);
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Docs: http://localhost:${PORT}/api-docs`);
 });
 
 module.exports = app;

@@ -49,7 +49,6 @@ class Event {
 
     const result = await pool.query(query, values);
     
-    // Update user session
     if (user_id) {
       await this.updateUserSession(app_id, user_id, {
         ip_address,
@@ -82,7 +81,6 @@ class Event {
   }
 
   static async getEventSummary(appIds, eventType, startDate, endDate) {
-    // Handle empty array
     if (!appIds || appIds.length === 0) {
       return null;
     }
@@ -121,7 +119,6 @@ class Event {
   }
 
   static async getUserStats(appIds, userId) {
-    // Handle empty array
     if (!appIds || appIds.length === 0) {
       return null;
     }
@@ -144,7 +141,6 @@ class Event {
   }
 
   static async getRecentEvents(appIds, userId, limit = 10) {
-    // Handle empty array
     if (!appIds || appIds.length === 0) {
       return [];
     }

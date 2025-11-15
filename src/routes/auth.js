@@ -9,7 +9,7 @@ require('dotenv').config();
  * @swagger
  * /api/auth/register:
  *   post:
- *     summary: Register a new app and generate API key
+ *     summary: Register new app
  *     tags: [Auth]
  *     requestBody:
  *       required: true
@@ -17,45 +17,20 @@ require('dotenv').config();
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - name
- *               - user_id
- *               - user_email
+ *             required: [name, user_id, user_email]
  *             properties:
- *               name:
- *                 type: string
- *                 example: My Website
- *               domain:
- *                 type: string
- *                 example: https://example.com
- *               description:
- *                 type: string
- *                 example: My website description
- *               user_id:
- *                 type: string
- *                 example: google_user_123
- *               user_email:
- *                 type: string
- *                 format: email
- *                 example: user@example.com
+ *               name: { type: string }
+ *               domain: { type: string }
+ *               user_id: { type: string }
+ *               user_email: { type: string }
  *     responses:
- *       201:
- *         description: App registered successfully
- *       400:
- *         description: Validation error
+ *       201: { description: Success }
  */
 router.post('/register', async (req, res, next) => {
   try {
     const { name, domain, description, user_id, user_email } = req.body;
 
-    // Validate input
-    const validation = validateRegisterData({
-      name,
-      domain,
-      user_id,
-      user_email
-    });
-
+    const validation = validateRegisterData({ name, domain, user_id, user_email });
     if (!validation.isValid) {
       return res.status(400).json({
         error: 'Validation Error',
@@ -63,16 +38,8 @@ router.post('/register', async (req, res, next) => {
       });
     }
 
-    // Create app
-    const app = await App.create({
-      name,
-      domain,
-      description,
-      user_id,
-      user_email
-    });
+    const app = await App.create({ name, domain, description, user_id, user_email });
 
-    // Generate API key with expiration
     const expiryDays = parseInt(process.env.API_KEY_EXPIRY_DAYS) || 365;
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + expiryDays);
@@ -104,28 +71,17 @@ router.post('/register', async (req, res, next) => {
  * @swagger
  * /api/auth/api-key:
  *   get:
- *     summary: Get API key for an app
+ *     summary: Get API key info
  *     tags: [Auth]
  *     parameters:
  *       - in: query
  *         name: app_id
  *         required: true
- *         schema:
- *           type: string
- *         example: xyz123
+ *         schema: { type: string }
  *       - in: query
  *         name: user_id
  *         required: true
- *         schema:
- *           type: string
- *         example: user123
- *     responses:
- *       200:
- *         description: API key metadata
- *       400:
- *         description: Bad request
- *       404:
- *         description: Not found
+ *         schema: { type: string }
  */
 router.get('/api-key', async (req, res, next) => {
   try {
@@ -134,23 +90,20 @@ router.get('/api-key', async (req, res, next) => {
     if (!app_id || !user_id) {
       return res.status(400).json({
         error: 'Bad Request',
-        message: 'app_id and user_id are required'
+        message: 'app_id and user_id required'
       });
     }
 
-    // Verify app belongs to user
     const app = await App.findById(app_id);
     if (!app || app.user_id !== user_id) {
       return res.status(404).json({
         error: 'Not Found',
-        message: 'App not found or access denied'
+        message: 'App not found'
       });
     }
 
-    // Get API keys for the app
     const apiKeys = await ApiKey.findByAppId(app_id);
     
-    // Return metadata only (not the actual key for security)
     res.json({
       app_id,
       apiKeys: apiKeys.map(key => ({
@@ -179,50 +132,21 @@ router.get('/api-key', async (req, res, next) => {
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - api_key_id
- *               - user_id
- *             properties:
- *               api_key_id:
- *                 type: string
- *                 example: key_123
- *               user_id:
- *                 type: string
- *                 example: user123
- *     responses:
- *       200:
- *         description: API key revoked successfully
- *       400:
- *         description: Bad request
- *       403:
- *         description: Forbidden
- *       404:
- *         description: Not found
+ *             required: [api_key_id, user_id, app_id]
  */
 router.post('/revoke', async (req, res, next) => {
   try {
     const { api_key_id, user_id, app_id } = req.body;
 
-    if (!api_key_id || !user_id) {
+    if (!api_key_id || !user_id || !app_id) {
       return res.status(400).json({
         error: 'Bad Request',
-        message: 'api_key_id and user_id are required'
+        message: 'api_key_id, user_id and app_id required'
       });
     }
 
-    // Get API keys for the app (if app_id provided) or find by api_key_id
-    let apiKey;
-    if (app_id) {
-      const apiKeys = await ApiKey.findByAppId(app_id);
-      apiKey = apiKeys.find(k => k.id === api_key_id);
-    } else {
-      // We need to find the API key first - this requires a different approach
-      // For now, we'll require app_id
-      return res.status(400).json({
-        error: 'Bad Request',
-        message: 'app_id is required'
-      });
-    }
+    const apiKeys = await ApiKey.findByAppId(app_id);
+    const apiKey = apiKeys.find(k => k.id === api_key_id);
 
     if (!apiKey) {
       return res.status(404).json({
@@ -231,7 +155,6 @@ router.post('/revoke', async (req, res, next) => {
       });
     }
 
-    // Verify app belongs to user
     const app = await App.findById(apiKey.app_id);
     if (!app || app.user_id !== user_id) {
       return res.status(403).json({
@@ -240,11 +163,10 @@ router.post('/revoke', async (req, res, next) => {
       });
     }
 
-    // Revoke the key
     await ApiKey.revoke(api_key_id);
 
     res.json({
-      message: 'API key revoked successfully',
+      message: 'API key revoked',
       api_key_id
     });
   } catch (error) {
@@ -256,36 +178,21 @@ router.post('/revoke', async (req, res, next) => {
  * @swagger
  * /api/auth/apps:
  *   get:
- *     summary: Get all apps for a user
+ *     summary: Get user apps
  *     tags: [Auth]
  *     parameters:
  *       - in: query
  *         name: user_id
  *         required: true
- *         schema:
- *           type: string
- *         example: user123
- *     responses:
- *       200:
- *         description: List of apps
- *       400:
- *         description: Bad request
  */
 router.get('/apps', async (req, res, next) => {
   try {
     const { user_id } = req.query;
-
     if (!user_id) {
-      return res.status(400).json({
-        error: 'Bad Request',
-        message: 'user_id is required'
-      });
+      return res.status(400).json({ error: 'Bad Request', message: 'user_id required' });
     }
-
     const apps = await App.findByUserId(user_id);
-    res.json({
-      apps
-    });
+    res.json({ apps });
   } catch (error) {
     next(error);
   }
