@@ -251,29 +251,48 @@ docker run -p 3000:3000 --env-file .env analytics-api
 4. Set environment variables in the service settings
 5. Deploy
 
-### Render
+### Render.com (Recommended)
 
+**Choose: "Web Service"** when creating a new service.
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed step-by-step instructions.
+
+Quick steps:
 1. Create account at https://render.com
-2. Create new Web Service
+2. Click "New +" → Choose **"Web Service"**
 3. Connect your GitHub repository
-4. Add PostgreSQL database
-5. Set environment variables
-6. Deploy
+4. Configure:
+   - Build Command: `npm install`
+   - Start Command: `npm run migrate && npm start`
+   - Health Check Path: `/health`
+5. Add PostgreSQL database (New + → PostgreSQL)
+6. Set environment variables (see DEPLOYMENT.md)
+7. Deploy
 
 ### Environment Variables for Deployment
 
-Set these in your deployment platform:
-- Database: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
-- Redis (optional): `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`
-- Security: `JWT_SECRET` (generate a random 32+ character string)
-- Server: `PORT` (usually auto-set), `NODE_ENV=production`
-- API Keys: `API_KEY_EXPIRY_DAYS=365`
+**Required:**
+- `DATABASE_URL` - Full PostgreSQL connection string (from Render/Railway database)
+- `JWT_SECRET` - Random 32+ character string (generate with `openssl rand -hex 32`)
+- `NODE_ENV=production`
+- `API_KEY_EXPIRY_DAYS=365`
+
+**Optional:**
+- `PORT` - Usually auto-set by platform
+- Redis: `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` (if using Redis)
+
+**Note:** The code supports both `DATABASE_URL` (easier) or individual `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` variables.
+
 
 ## Deployment URL
 
-[Add your deployment URL here after deployment]
+**Live API:** https://website-analytics-api-vz9t.onrender.com
 
-Example: `https://analytics-api.railway.app` or `https://analytics-api.onrender.com`
+**API Documentation:** https://website-analytics-api-vz9t.onrender.com/api-docs/
+
+**Health Check:** https://website-analytics-api-vz9t.onrender.com/health
+
+For detailed deployment instructions, see [DEPLOYMENT.md](./DEPLOYMENT.md)
 
 ## Challenges Faced and Solutions
 
